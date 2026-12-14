@@ -52,4 +52,4 @@ document.addEventListener("DOMContentLoaded",()=>{
  function route(){let key=location.hash.startsWith("#/")?location.hash.slice(2).split("?")[0]:"";if(!cfg.tabs.some(t=>t[0]===key)){key="feed";history.replaceState(null,"","#/feed")}document.querySelectorAll(".mv-nav a").forEach(a=>{if(a.dataset.route===key)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});const feed=key==="feed";legacy.classList.toggle("mv-hidden",!feed);panel.classList.toggle("mv-hidden",feed);if(key==="insights")panel.innerHTML=insights();if(key==="my-reports")panel.innerHTML=tracked();if(key==="about")panel.innerHTML=about()}
  window.addEventListener("hashchange",route);route();
 });
-</script></body></html>
+</script><script defer src="js/lab-backup.js" data-app="civicpulse" data-prefix="civicpulse"></script></body></html>
