@@ -18,7 +18,19 @@ const seed=[
 {id:11,title:"Pothole reported near Oke-Ado shops",category:"Roads",area:"Oke-Ado",description:"A growing pothole is forming beside the line of shops. It is easiest to spot when approaching from the main road.",author:"Rasheed L.",initials:"RL",landmark:"Oke-Ado · shops frontage",time:"Yesterday",status:"In Review",votes:10,voted:false},
 {id:12,title:"Waste point cleared at Apake",category:"Waste",area:"Apake",description:"The collection point has been cleared. Residents are encouraged to keep refuse contained until the next pickup.",author:"Neighbour update",initials:"NU",landmark:"Apake · collection point",time:"2 days ago",status:"Resolved",votes:16,voted:false}
 ];
-const KEY="civicpulse-ogbomoso-v3";let state;try{const saved=JSON.parse(localStorage.getItem(KEY)||"null");state=saved&&Array.isArray(saved.reports)?saved:{reports:seed}}catch(e){state={reports:seed}}
+const KEY="civicpulse-ogbomoso-v3";
+const AREAS=["Under G","Taki Square","Sabo","Arowomole","Oke-Ado","Starlight","Apake"];
+const CATEGORIES=["Roads","Power","Waste","Safety","Public spaces","Water"];
+const STATUSES=["Reported","In Review","Resolved"];
+function validReport(report){
+ return !!report&&typeof report==="object"&&!Array.isArray(report)&&Number.isSafeInteger(report.id)&&report.id>0&&typeof report.title==="string"&&report.title.trim().length>0&&report.title.length<=85&&CATEGORIES.includes(report.category)&&AREAS.includes(report.area)&&typeof report.description==="string"&&report.description.trim().length>0&&report.description.length<=350&&typeof report.author==="string"&&typeof report.initials==="string"&&typeof report.landmark==="string"&&typeof report.time==="string"&&STATUSES.includes(report.status)&&Number.isInteger(report.votes)&&report.votes>=0&&typeof report.voted==="boolean";
+}
+function normalizeReports(reports){
+ const ids=new Set();
+ return reports.filter(report=>validReport(report)&&!ids.has(report.id)&&ids.add(report.id));
+}
+let state={reports:seed};
+try{const saved=JSON.parse(localStorage.getItem(KEY)||"null");if(saved&&Array.isArray(saved.reports))state={reports:normalizeReports(saved.reports)}}catch(e){state={reports:seed}}
 let activeFilter="all",toastTimer;
 const $=s=>document.querySelector(s);
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){notify("Could not save changes in this browser.")}}
@@ -48,5 +60,5 @@ const modal=$("#report-modal"),form=$("#report-form");
 function openReport(){form.reset();$("#report-area").value=$("#neighbourhood").value;modal.showModal()}
 $("#report-open").addEventListener("click",openReport);$("#composer-open").addEventListener("click",openReport);$("#composer-report").addEventListener("click",openReport);
 document.querySelectorAll("[data-close]").forEach(button=>button.addEventListener("click",()=>modal.close()));
-form.addEventListener("submit",event=>{event.preventDefault();const data=new FormData(form),title=String(data.get("title")).trim(),description=String(data.get("description")).trim();if(!title||!description)return;const category=data.get("category"),area=data.get("area");state.reports.push({id:Date.now(),title,category,area,description,author:"You",initials:"YO",landmark:area+" · community update",time:"Just now",status:"Reported",votes:0,voted:false});save();$("#neighbourhood").value=area;activeFilter="all";document.querySelectorAll("[data-filter]").forEach(tab=>{const active=tab.dataset.filter==="all";tab.classList.toggle("active",active);tab.setAttribute("aria-pressed",String(active))});modal.close();render();notify("Your report is now on the neighbourhood feed.")});
+form.addEventListener("submit",event=>{event.preventDefault();const data=new FormData(form),title=String(data.get("title")).trim(),description=String(data.get("description")).trim();if(!title||!description)return;const category=String(data.get("category")),area=String(data.get("area"));if(!CATEGORIES.includes(category)||!AREAS.includes(area)||title.length>85||description.length>350){notify("Check the report category, neighbourhood and text length.");return}state.reports.push({id:Date.now(),title,category,area,description,author:"You",initials:"YO",landmark:area+" · community update",time:"Just now",status:"Reported",votes:0,voted:false});save();$("#neighbourhood").value=area;activeFilter="all";document.querySelectorAll("[data-filter]").forEach(tab=>{const active=tab.dataset.filter==="all";tab.classList.toggle("active",active);tab.setAttribute("aria-pressed",String(active))});modal.close();render();notify("Your report is now on the neighbourhood feed.")});
 render();
